@@ -13,9 +13,9 @@ import utils
 from utils import Browser
 
 BASE_URL = "https://www.konga.com/search"
-BATCH_SIZE = 10
+BATCH_SIZE = 2
 def scrape_page(search_term, page_num, max_retries=3):
-    url = f"{BASE_URL}?q={search_term}&page={page_num}"
+    url = f"{BASE_URL}?q={search_term}&page={page_num-1}"
     for attempt in range(1, max_retries + 1):
         try:
             results = []
@@ -44,6 +44,7 @@ def scrape_page(search_term, page_num, max_retries=3):
                     rating = len(stars) if stars else None
 
                     results.append({"name": name, "price": price, "rating": rating, "page": page_num})
+                    browser.driver.save_screenshot(f"page-{page_num}.png")
                 return results
         except Exception as e:
             print(f"  page {page_num} attempt {attempt}/{max_retries} failed: {type(e).__name__}")
@@ -56,7 +57,7 @@ def get_total_pages(search_term, max_retries=3):
 
     for attempt in range(1, max_retries + 1):
         try:
-            with Browser(headless=False) as browser:
+            with Browser(headless=True) as browser:
                 browser.driver.get(url)
                 browser.wait_for_presence(By.CSS_SELECTOR, '[data-test-id="product-card"]', timeout=10)
 
@@ -74,7 +75,7 @@ def get_total_pages(search_term, max_retries=3):
             time.sleep(random.uniform(1.5, 3.5))
 if __name__ == "__main__":
   # warm_up()
-    data = utils.batch_run("rice",get_total_pages("rice"),BATCH_SIZE,scrape_page)
+    data = utils.batch_run("sugar",get_total_pages("rice"),BATCH_SIZE,scrape_page)
     with open("results_konga.json", "w") as f:
         json.dump(data, f, indent=2)
     print(f"Done: {len(data)} products total")

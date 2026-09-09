@@ -1,6 +1,5 @@
 .venv/
 __pycache__/
-results_jumia.json
-results_konga.json
+results*
 lab.py
 *.png

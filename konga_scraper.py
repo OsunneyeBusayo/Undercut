@@ -1,19 +1,13 @@
 import time
 import random
-import uuid
-import tempfile
-import os
 import json
-from concurrent.futures import ThreadPoolExecutor, as_completed
+import utils
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException
-from selenium.common.exceptions import TimeoutException
-
-import utils
 from utils import Browser
 
 BASE_URL = "https://www.konga.com/search"
-BATCH_SIZE = 2
+BATCH_SIZE = 10
 def scrape_page(search_term, page_num, max_retries=3):
     url = f"{BASE_URL}?q={search_term}&page={page_num-1}"
     for attempt in range(1, max_retries + 1):
@@ -44,7 +38,7 @@ def scrape_page(search_term, page_num, max_retries=3):
                     rating = len(stars) if stars else None
 
                     results.append({"name": name, "price": price, "rating": rating, "page": page_num})
-                    browser.driver.save_screenshot(f"page-{page_num}.png")
+                    #debug browser.driver.save_screenshot(f"page-{page_num}.png")
                 return results
         except Exception as e:
             print(f"  page {page_num} attempt {attempt}/{max_retries} failed: {type(e).__name__}")
@@ -76,6 +70,6 @@ def get_total_pages(search_term, max_retries=3):
 if __name__ == "__main__":
   # warm_up()
     data = utils.batch_run("sugar",get_total_pages("rice"),BATCH_SIZE,scrape_page)
-    with open("results_konga.json", "w") as f:
-        json.dump(data, f, indent=2)
+    with open("results_konga.json", "w",encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False,indent=2)
     print(f"Done: {len(data)} products total")

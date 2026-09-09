@@ -1,8 +1,5 @@
 import time
 import random
-import uuid
-import tempfile
-import os
 import json
 from selenium.webdriver.common.by import By
 from selenium.common.exceptions import NoSuchElementException
@@ -73,6 +70,6 @@ def warm_up():
 if __name__ == "__main__":
     warm_up()
     data = utils.batch_run("table",TOTAL_PAGES,BATCH_SIZE,scrape_page)
-    with open("results_jumia.json", "w") as f:
-        json.dump(data, f, indent=2)
+    with open("results_jumia.json", "w",encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False,indent=2)
     print(f"Done: {len(data)} products total")
